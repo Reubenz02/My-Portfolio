@@ -6,6 +6,7 @@ const statTracks = document.getElementById('statTracks');
 const statAlbums = document.getElementById('statAlbums');
 const statAvgLen = document.getElementById('statAvgLen');
 const statGenre = document.getElementById('statGenre');
+const yearchart = document.getElementById('yearchart');
 
 async function searchArtist() {
     const name = artistInput.value.trim();
@@ -18,9 +19,10 @@ async function searchArtist() {
     const data = await response.json();
 
     console.log(data.recordings);
-   statusMsg.textContent="Found" + data.recordings.length+ "tracks for" + name;
+   statusMsg.textContent="Found " + data.recordings.length+ "tracks for" + name;
 
    updateStats(data.recordings);
+   renderchart(data.recordings);
     dashboard.classList.remove("hidden");
 }
 
@@ -36,7 +38,7 @@ function updateStats(tracks) {
      }
 
 });
-   
+
 
 statAlbums.textContent= albums.size;
 
@@ -71,7 +73,39 @@ const topTag = Object.keys(tagCounts).sort((a,b) => tagCounts[b] -tagCounts[a])[
 statGenre.textContent = topTag || "Pop/Rock";
 } 
 
-document.querySelectorAll(".pill").forEach(btn => {
+function renderchart(tracks) {
+    yearchart.innerHTML = "";
+    const yearcount = {};
+    tracks.forEach(track => {
+        if(track['first-release-date']) {
+            const year = track['first-release-date'].slice(0,4);
+            yearcount[year] = (yearcount[year] || 0) + 1;
+        }
+    });
+     const years=Object.keys(yearcount).sort();
+     const maxCount = Math.max(...Object.values(yearcount));
+     years.forEach(year => {
+        const col = document.createElement("div");
+        const fill = document.createElement("div");
+        const countLabel = document.createElement("span");
+        const yearLabel = document.createElement("span");
+        col.classList.add("bar-col");
+        fill.classList.add("bar-fill");
+        countLabel.classList.add("bar-count");
+        yearLabel.classList.add("bar-year");
+
+        countLabel.textContent = yearcount[year];
+        yearLabel.textContent = year;
+        fill.style.height = Math.round(yearcount[year]/maxCount*80) + "%";
+
+        col.appendChild(fill);
+        col.appendChild(countLabel);
+        col.appendChild(yearLabel);
+        yearchart.appendChild(col);
+     })
+}
+
+document.querySelectorAll(".present-btn").forEach(btn => {
     btn.addEventListener("click", () => {
         artistInput.value =btn.dataset.artist;
         searchArtist();

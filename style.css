@@ -162,14 +162,14 @@ body {
 
 .bar-chart {
   display: flex;
-  align-itmes: flex-end;
+  align-items: flex-end;
   gap: 8px;
   height: 150px;
   padding-top: 1rem;
   overflow-x: auto;
 }
 
-bar-col {
+.bar-col {
   flex: 1;
   min-width: 35px;
   display: flex;
