@@ -7,6 +7,7 @@ const statAlbums = document.getElementById('statAlbums');
 const statAvgLen = document.getElementById('statAvgLen');
 const statGenre = document.getElementById('statGenre');
 const yearchart = document.getElementById('yearchart');
+const trackList = document.getElementById('trackList');
 
 async function searchArtist() {
     const name = artistInput.value.trim();
@@ -19,10 +20,12 @@ async function searchArtist() {
     const data = await response.json();
 
     console.log(data.recordings);
-   statusMsg.textContent="Found " + data.recordings.length+ "tracks for" + name;
+   statusMsg.textContent="Found " + data.recordings.length + "tracks for" + name;
+
 
    updateStats(data.recordings);
    renderchart(data.recordings);
+   renderTrackList(data.recordings);
     dashboard.classList.remove("hidden");
 }
 
@@ -105,7 +108,44 @@ function renderchart(tracks) {
      })
 }
 
-document.querySelectorAll(".present-btn").forEach(btn => {
+function renderTrackList(tracks) {
+    trackList.innerHTML = "";
+    tracks.forEach(track => {
+        const card = document.createElement("div");
+        card.classList.add("track-card");
+        const info = document.createElement("div");
+        info.classList.add("track-info");
+        const textwrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.classList.add("track-title");
+        const sub = document.createElement("div");
+        sub.classList.add("track-sub");
+        const duration = document.createElement("span");
+        duration.classList.add("track-sub");
+        title.textContent = track.title;
+        let albumName = "Single";
+        if (track.releases && track.releases.length > 0) {
+            albumName = track.releases[0].title;
+        }
+        let releaseYear = "Unknown";
+        if (track['first-release-date']) {
+            releaseYear = track['first-release-date'].slice(0, 4);
+        }
+        sub.textContent = albumName + " • " + releaseYear;
+        duration.textContent = track.length ? Math.floor(track.length / 60000) + ":" + String(Math.floor((track.length % 60000) / 1000)).padStart(2, "0") : "Unknown";
+        textwrap.appendChild(title);
+        textwrap.appendChild(sub);
+        info.appendChild(textwrap);
+        card.appendChild(info);
+        card.appendChild(duration);
+        trackList.appendChild(card);
+    })
+}
+
+
+
+
+document.querySelectorAll(".preset-btn").forEach(btn => {
     btn.addEventListener("click", () => {
         artistInput.value =btn.dataset.artist;
         searchArtist();
