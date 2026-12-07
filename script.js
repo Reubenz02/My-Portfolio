@@ -155,3 +155,20 @@ document.querySelectorAll(".preset-btn").forEach(btn => {
 artistInput.addEventListener("keydown", e => {
     if (e.key === "Enter") searchArtist();
 });
+
+const artistHeading = document.getElementById('artistHeading');
+const albumFilter = document.getElementById('albumFilter');
+const sortSelect = document.getElementById('sortselect');
+
+let currentTracks = [];
+
+function populateAlbumFilter(tracks) {
+    albumFilter.innerHTML = '<option value="All">All Albums</option>';
+    const albums = new Set();
+
+    tracks.forEach(track => {
+        const album = (track.releases && track.releases.length > 0)
+            ? track.releases[0].title
+            : "Single";
+       });
+}        
