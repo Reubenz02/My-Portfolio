@@ -170,5 +170,42 @@ function populateAlbumFilter(tracks) {
         const album = (track.releases && track.releases.length > 0)
             ? track.releases[0].title
             : "Single";
-       });
-}        
+        albums.add(album);
+    });
+   [...albums].sort().forEach(album => {
+        const option = document.createElement('option');
+        option.value = album;
+        option.textContent = album;
+        albumFilter.appendChild(option);
+    });
+}
+
+function filterAndSortTracks() {
+    let filteredTracks = [...currentTracks];
+if (albumFilter.value !== "All") {
+    filteredTracks = filteredTracks.filter(track => {
+        const album = (track.releases && track.releases.length > 0)
+            ? track.releases[0].title
+            : "Single";
+        return album === albumFilter.value;
+    });
+}
+
+
+    if (sortSelect.value === "newest") {
+          filteredTracks.sort((a, b) => (b['first-release-date'] || "0000").localeCompare(a['first-release-date'] || "0000"));
+    } else if (sortSelect.value === "oldest") {
+        filteredTracks.sort((a,b) => (a['first-release-date'] || "9999").localeCompare(b['first-release-date'] || "9999"));
+    } else if (sortSelect.value === "longest") {
+        filteredTracks.sort((a,b) => (b.length || 0) - (a.length || 0));
+    }
+
+    renderTrackList(filteredTracks);
+ } 
+
+ albumFilter.addEventListener('change', filterAndSortTracks);
+ sortSelect.addEventListener('change', filterAndSortTracks);
+
+
+
+
