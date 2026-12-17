@@ -18,11 +18,12 @@ async function searchArtist() {
     const name = artistInput.value.trim();
     if (name === "") return;
     statusMsg.textContent = "Loading...";
-}
+
 
 try {
-    const response = await fetch(("https://musicbrainz.org/ws/2/recording?query=artist:" + encodeURIComponent(name) + "&fmt=json&limit=50"));
-
+    const base=["https:/", "musicbrainz.org","ws","2","recording"].join("/");
+    const url=base+"?query=artist:" + encodeURIComponent('"' + name + '"') + "&fmt=json&limit=100";
+    const response = await fetch(url);
     const data = await response.json();
 
     if (!data.recordings || data.recordings.length === 0) {
@@ -34,8 +35,8 @@ try {
     console.log(data.recordings);
    statusMsg.textContent="Found " + data.recordings.length + "tracks for" + name;
 
-   currentTracks=dat.recordings;
-   artistHeading.textcontent=name+'-Overview';
+   currentTracks=data.recordings;
+   artistHeading.textContent=name+'-Overview';
    populateAlbumFilter(data.recordings);
 
 
@@ -46,6 +47,7 @@ try {
 }  catch(error) {
     statusMsg.textContent="Error fetching data.";
     dashboard.classList.add('hidden');
+}
 }
 
 searchBtn.addEventListener("click", searchArtist);
