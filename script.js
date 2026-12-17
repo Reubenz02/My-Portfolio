@@ -8,25 +8,44 @@ const statAvgLen = document.getElementById('statAvgLen');
 const statGenre = document.getElementById('statGenre');
 const yearchart = document.getElementById('yearchart');
 const trackList = document.getElementById('trackList');
+const artistHeading = document.getElementById('artistHeading');
+const albumFilter = document.getElementById('albumFilter');
+const sortSelect = document.getElementById('sortselect');
+
+let currentTracks = [];
 
 async function searchArtist() {
     const name = artistInput.value.trim();
     if (name === "") return;
     statusMsg.textContent = "Loading...";
+}
 
-
+try {
     const response = await fetch(("https://musicbrainz.org/ws/2/recording?query=artist:" + encodeURIComponent(name) + "&fmt=json&limit=50"));
 
     const data = await response.json();
 
+    if (!data.recordings || data.recordings.length === 0) {
+        statusMsg.textContent = "No tracks found for " + name;
+        dashboard.classList.add("hidden");
+        return;
+    }
+
     console.log(data.recordings);
    statusMsg.textContent="Found " + data.recordings.length + "tracks for" + name;
+
+   currentTracks=dat.recordings;
+   artistHeading.textcontent=name+'-Overview';
+   populateAlbumFilter(data.recordings);
 
 
    updateStats(data.recordings);
    renderchart(data.recordings);
    renderTrackList(data.recordings);
     dashboard.classList.remove("hidden");
+}  catch(error) {
+    statusMsg.textContent="Error fetching data.";
+    dashboard.classList.add('hidden');
 }
 
 searchBtn.addEventListener("click", searchArtist);
@@ -156,11 +175,7 @@ artistInput.addEventListener("keydown", e => {
     if (e.key === "Enter") searchArtist();
 });
 
-const artistHeading = document.getElementById('artistHeading');
-const albumFilter = document.getElementById('albumFilter');
-const sortSelect = document.getElementById('sortselect');
 
-let currentTracks = [];
 
 function populateAlbumFilter(tracks) {
     albumFilter.innerHTML = '<option value="All">All Albums</option>';
